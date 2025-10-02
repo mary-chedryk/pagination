@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixabay Editor's Choice</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    #gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    #gallery img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      transition: transform 0.2s;
+    }
+    #gallery img:hover {
+      transform: scale(1.05);
+    }
+    #loadMore {
+      display: block;
+      margin: 30px auto;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background-color: #007bff;
+      color: white;
+      transition: background-color 0.2s;
+    }
+    #loadMore:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Pixabay Editor's Choice</h1>
+
+<div id="gallery"></div>
+<button id="loadMore">Завантажити ще</button>
+
+<script>
+  const apiKey = '52564774-5ec906285e2b48039138e82e2'; 
+  const perPage = 12; 
+  let currentPage = 1;
+
+  const gallery = document.getElementById('gallery');
+  const loadMoreBtn = document.getElementById('loadMore');
+
+  async function fetchImages(page = 1) {
+    const url = `https://pixabay.com/api/?key=${apiKey}&editors_choice=true&image_type=photo&per_page=${perPage}&page=${page}`;
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      return data.hits;
+    } catch (error) {
+      console.error('Помилка при завантаженні зображень:', error);
+      return [];
+    }
+  }
+
+  function displayImages(images) {
+    images.forEach(img => {
+      const imgElement = document.createElement('img');
+      imgElement.src = img.webformatURL;
+      imgElement.alt = img.tags;
+      gallery.appendChild(imgElement);
+    });
+  }
+
+  async function loadImages() {
+    const images = await fetchImages(currentPage);
+    if (images.length > 0) {
+      displayImages(images);
+      currentPage++;
+    } else {
+      loadMoreBtn.disabled = true;
+      loadMoreBtn.textContent = "Більше немає зображень";
+    }
+  }
+
+
+  loadImages();
+
+  loadMoreBtn.addEventListener('click', loadImages);
+</script>
+
+</body>
+</html>
